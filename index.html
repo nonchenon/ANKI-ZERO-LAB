@@ -30,22 +30,48 @@
 <main id="list"></main>
 <footer>nonchenon.github.io/ANKI-ZERO-LAB</footer>
 <script>
-  var labs = [
-    ["Kala-azar Clinical Course Lab", "Kala-azar Clinical Course Lab.html"],
-    ["Renal Clearance Lab", "Renal-Clearance-Lab.html"],
-    ["A–a Gradient Lab", "a-a-gradient-lab 2.html"],
-    ["Alveolar Pressure Lab", "alveolar-pressure-lab.html"],
-    ["Elbow Flexion Lab", "elbow-flexion-lab.html"],
-    ["Hepatitis C Therapy Lab", "hcv-therapy-lab.html"],
-    ["NRTI Tenofovir Lab", "nrti-tenofovir-lab.html"],
-    ["PSP Lab", "psp-lab.html"],
-    ["Rhinovirus Capsid Lab", "rhinovirus-capsid-lab.html"],
-    ["Rifampin Prophylaxis Lab", "rifampin-prophylaxis-lab.html"],
-    ["Trisomy Serum Markers Lab", "trisomy-serum-markers-lab.html"]
+  // Lista de reserva, usada só se a consulta automática ao GitHub falhar.
+  var fallback = [
+    "Kala-azar Clinical Course Lab.html", "Renal-Clearance-Lab.html",
+    "a-a-gradient-lab 2.html", "alveolar-pressure-lab.html",
+    "elbow-flexion-lab.html", "hcv-therapy-lab.html", "nrti-tenofovir-lab.html",
+    "psp-lab.html", "rhinovirus-capsid-lab.html", "rifampin-prophylaxis-lab.html",
+    "trisomy-serum-markers-lab.html"
   ];
   var base = "https://nonchenon.github.io/ANKI-ZERO-LAB/";
+  var api = "https://api.github.com/repos/nonchenon/ANKI-ZERO-LAB/contents/";
   var list = document.getElementById("list");
-  labs.forEach(function (lab) {
+
+  function nameFromFile(f) {
+    return f.replace(/\.html?$/i, "").replace(/[-_]+/g, " ").replace(/\s+\d+$/, "")
+      .replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+  }
+
+  function titleOf(file) {
+    return fetch(encodeURI(file)).then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (html) {
+        var m = html.match(/<title>([^<]*)<\/title>/i);
+        return (m && m[1].trim()) || nameFromFile(file);
+      }).catch(function () { return nameFromFile(file); });
+  }
+
+  function render(files) {
+    files = files.filter(function (f) { return /\.html?$/i.test(f) && !/^index\.html?$/i.test(f); });
+    Promise.all(files.map(function (f) {
+      return titleOf(f).then(function (t) { return [t, f]; });
+    })).then(function (labs) {
+      labs.sort(function (a, b) { return a[0].localeCompare(b[0]); });
+      list.innerHTML = "";
+      labs.forEach(addCard);
+    });
+  }
+
+  fetch(api, { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (items) { render(items.filter(function (i) { return i.type === "file"; }).map(function (i) { return i.name; })); })
+    .catch(function () { render(fallback); });
+
+  function addCard(lab) {
     var url = base + encodeURI(lab[1]);
     var text = lab[0] + ": " + url;
     var card = document.createElement("div");
@@ -58,7 +84,7 @@
     card.querySelector(".open").href = url;
     card.querySelector(".share").href = "https://wa.me/?text=" + encodeURIComponent(text);
     list.appendChild(card);
-  });
+  }
 </script>
 </body>
 </html>
