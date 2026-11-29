@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANKI ZERO LAB</title>
+<meta name="description" content="Laboratórios interativos de fisiologia, farmacologia e clínica.">
+<style>
+  :root{--bg:#0f1b2d;--card:#16263d;--text:#eef3f8;--muted:#9fb3c8;--teal:#2bb3a3;--green:#25d366;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);}
+  header{padding:32px 20px 12px;max-width:720px;margin:0 auto}
+  h1{margin:0;font-size:28px;letter-spacing:.5px}
+  header p{margin:6px 0 0;color:var(--muted);font-size:15px}
+  main{max-width:720px;margin:0 auto;padding:12px 16px 40px;display:grid;gap:12px}
+  .card{background:var(--card);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;border:1px solid rgba(255,255,255,.06)}
+  .card h2{margin:0;font-size:18px}
+  .actions{display:flex;gap:10px}
+  .btn{flex:1;text-align:center;text-decoration:none;font-weight:600;font-size:15px;padding:12px;border-radius:10px;border:0;cursor:pointer;font-family:inherit}
+  .open{background:var(--teal);color:#06231f}
+  .share{background:var(--green);color:#062b14}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding-bottom:30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>ANKI ZERO LAB</h1>
+  <p>Laboratórios interativos. Toque em <b>Abrir</b> para usar ou em <b>WhatsApp</b> para compartilhar.</p>
+</header>
+<main id="list"></main>
+<footer>nonchenon.github.io/ANKI-ZERO-LAB</footer>
+<script>
+  var labs = [
+    ["Kala-azar Clinical Course Lab", "Kala-azar Clinical Course Lab.html"],
+    ["Renal Clearance Lab", "Renal-Clearance-Lab.html"],
+    ["A–a Gradient Lab", "a-a-gradient-lab 2.html"],
+    ["Alveolar Pressure Lab", "alveolar-pressure-lab.html"],
+    ["Elbow Flexion Lab", "elbow-flexion-lab.html"],
+    ["Hepatitis C Therapy Lab", "hcv-therapy-lab.html"],
+    ["NRTI Tenofovir Lab", "nrti-tenofovir-lab.html"],
+    ["PSP Lab", "psp-lab.html"],
+    ["Rhinovirus Capsid Lab", "rhinovirus-capsid-lab.html"],
+    ["Rifampin Prophylaxis Lab", "rifampin-prophylaxis-lab.html"],
+    ["Trisomy Serum Markers Lab", "trisomy-serum-markers-lab.html"]
+  ];
+  var base = "https://nonchenon.github.io/ANKI-ZERO-LAB/";
+  var list = document.getElementById("list");
+  labs.forEach(function (lab) {
+    var url = base + encodeURI(lab[1]);
+    var text = lab[0] + ": " + url;
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      '<h2></h2><div class="actions">' +
+      '<a class="btn open">Abrir</a>' +
+      '<a class="btn share" target="_blank" rel="noopener">WhatsApp</a></div>';
+    card.querySelector("h2").textContent = lab[0];
+    card.querySelector(".open").href = url;
+    card.querySelector(".share").href = "https://wa.me/?text=" + encodeURIComponent(text);
+    list.appendChild(card);
+  });
+</script>
+</body>
+</html>
